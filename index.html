@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Rosetta Senhas" />
+  <title>Rosetta Stone das Senhas — Família Magri</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .gold-gradient {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    }
+    .card-surface {
+      background-color: #1e293b;
+      border: 1px solid #334155;
+    }
+    .btn-press:active {
+      transform: scale(0.97);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TELA DE LOGIN / DESTRANCAR -->
+  <div id="loginScreen" class="flex-1 flex flex-col justify-center items-center p-5 max-w-md mx-auto w-full">
+    <div class="w-full card-surface rounded-3xl p-7 shadow-2xl">
+      <div class="flex flex-col items-center text-center mb-6">
+        <div class="w-16 h-16 rounded-2xl gold-gradient flex items-center justify-center shadow-lg mb-4">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-9 h-9 text-slate-950" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+        </div>
+        <h1 class="text-2xl font-extrabold text-amber-400 tracking-tight">Rosetta Stone das Senhas</h1>
+        <p class="text-slate-300 text-base mt-1">Cofre Digital • Família Magri</p>
+      </div>
+
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label class="block text-sm font-semibold text-slate-300 mb-1.5">Código da Família</label>
+          <input type="text" id="familyCodeInput" value="Magri" required
+            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3.5 text-lg font-semibold text-white focus:outline-none focus:border-amber-400" />
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-slate-300 mb-1.5">Senha Mestra de Acesso</label>
+          <div class="relative">
+            <input type="password" id="masterPasswordInput" placeholder="Digite a senha (ex: Mosca3)" required
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3.5 text-lg font-semibold text-white focus:outline-none focus:border-amber-400 pr-12" />
+            <button type="button" id="toggleLoginPwd" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <label class="flex items-center gap-3 pt-1 cursor-pointer select-none">
+          <input type="checkbox" id="rememberMeCheckbox" checked
+            class="w-5 h-5 rounded border-slate-600 text-amber-500 focus:ring-amber-500 bg-slate-900" />
+          <span class="text-base text-slate-200 font-medium">Manter conectado neste aparelho</span>
+        </label>
+
+        <div id="loginError" class="hidden bg-red-950/80 border border-red-700 text-red-200 text-sm rounded-xl p-3 text-center"></div>
+
+        <button type="submit" id="unlockBtn"
+          class="w-full gold-gradient text-slate-950 font-extrabold text-lg py-4 rounded-xl shadow-lg btn-press transition mt-2 flex items-center justify-center gap-2">
+          <span>Destrancar Cofre</span>
+        </button>
+      </form>
+
+      <div class="mt-6 pt-5 border-t border-slate-800 text-center">
+        <button type="button" id="openInstallGuideBtnLogin" class="text-amber-400 hover:text-amber-300 text-sm font-semibold inline-flex items-center gap-1.5">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+          </svg>
+          Como colocar ícone na tela inicial do iPhone
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TELA PRINCIPAL DO COFRE -->
+  <div id="vaultScreen" class="hidden flex-1 flex flex-col max-w-2xl mx-auto w-full pb-24">
+    <!-- Cabeçalho fixo -->
+    <header class="sticky top-0 z-20 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-4 py-3.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl gold-gradient flex items-center justify-center shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-slate-950" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg font-extrabold text-amber-400 leading-tight">Rosetta Stone</h1>
+            <div class="flex items-center gap-1.5 text-xs text-emerald-400 font-medium">
+              <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
+              <span id="syncStatusText">Nuvem Sincronizada</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button type="button" id="openInstallGuideBtnHeader" title="Como instalar no iPhone"
+            class="bg-slate-800 hover:bg-slate-700 text-amber-400 px-3 py-2 rounded-xl text-sm font-semibold border border-slate-700">
+            iPhone
+          </button>
+          <button type="button" id="lockVaultBtn"
+            class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-2 rounded-xl text-sm font-semibold border border-slate-700">
+            Trancar
+          </button>
+        </div>
+      </div>
+
+      <!-- Busca -->
+      <div class="mt-3 relative">
+        <input type="text" id="searchInput" placeholder="Buscar senha (ex: Netflix, Gmail, Wi-Fi...)"
+          class="w-full bg-slate-800 border border-slate-700 rounded-xl pl-10 pr-4 py-3 text-base text-white placeholder-slate-400 focus:outline-none focus:border-amber-400" />
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+      </div>
+
+      <!-- Abas por Pessoa -->
+      <div id="ownerTabs" class="flex gap-2 overflow-x-auto pt-3 pb-1 no-scrollbar">
+        <button data-owner="Todos" class="owner-tab px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap bg-amber-500 text-slate-950">Todos</button>
+        <button data-owner="Sônia" class="owner-tab px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap bg-slate-800 text-slate-200 border border-slate-700">Sônia</button>
+        <button data-owner="Rubens" class="owner-tab px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap bg-slate-800 text-slate-200 border border-slate-700">Rubens</button>
+        <button data-owner="Casa" class="owner-tab px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap bg-slate-800 text-slate-200 border border-slate-700">Casa</button>
+      </div>
+    </header>
+
+    <!-- Aviso de atualização -->
+    <div class="mx-4 mt-3 bg-amber-500/10 border border-amber-500/30 rounded-2xl px-4 py-2.5 text-amber-200 text-xs sm:text-sm flex items-center justify-between gap-2">
+      <span>Se alguma senha for alterada, por favor, atualizar a Rosetta Stone.</span>
+      <button type="button" id="resetDefaultsBtn" class="underline text-amber-400 font-semibold whitespace-nowrap shrink-0">Restaurar</button>
+    </div>
+
+    <!-- Lista de Senhas -->
+    <main id="credentialsList" class="p-4 space-y-3.5 flex-1">
+      <div class="text-center py-12 text-slate-400">Carregando cofre da família...</div>
+    </main>
+
+    <!-- Botão Flutuante Adicionar -->
+    <div class="fixed bottom-5 right-5 left-5 max-w-2xl mx-auto flex justify-end pointer-events-none">
+      <button type="button" id="addNewBtn"
+        class="pointer-events-auto gold-gradient text-slate-950 font-extrabold text-base px-5 py-4 rounded-2xl shadow-2xl btn-press flex items-center gap-2">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+        <span>Nova Senha</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL ADICIONAR / EDITAR SENHA -->
+  <div id="itemModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-slate-900 border border-slate-700 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h2 id="modalTitle" class="text-xl font-extrabold text-amber-400">Nova Senha</h2>
+        <button type="button" id="closeItemModalBtn" class="text-slate-400 hover:text-white p-1 text-2xl leading-none">&times;</button>
+      </div>
+
+      <form id="itemForm" class="space-y-3.5">
+        <input type="hidden" id="editItemId" />
+        <div>
+          <label class="block text-sm font-semibold text-slate-300 mb-1">De quem é esta conta?</label>
+          <select id="itemOwner" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-3 text-base text-white font-semibold">
+            <option value="Sônia">Sônia</option>
+            <option value="Rubens">Rubens</option>
+            <option value="Casa">Casa</option>
+            <option value="Outros">Outros</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-slate-300 mb-1">Serviço ou Site</label>
+          <input type="text" id="itemService" placeholder="Ex: Netflix, Gmail, Banco..." required
+            class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-3 text-base text-white" />
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-slate-300 mb-1">Categoria</label>
+          <select id="itemCategory" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-3 text-base text-white">
+            <option value="E-mail">E-mail</option>
+            <option value="Apple ID">Apple ID</option>
+            <option value="TV e Streaming">TV e Streaming</option>
+            <option value="Compras e Viagens">Compras e Viagens</option>
+            <option value="Bancos">Bancos</option>
+            <option value="Wi-Fi">Wi-Fi</option>
+            <option value="Gov e Saúde">Gov e Saúde</option>
+            <option value="Outros">Outros</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-slate-300 mb-1">Login / E-mail / Rede</label>
+          <input type="text" id="itemUsername" placeholder="Ex: delicatosonia@gmail.com"
+            class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-3 text-base text-white" />
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-slate-300 mb-1">Senha</label>
+          <input type="text" id="itemPassword" placeholder="Digite a senha" required
+            class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-3 text-base text-white font-mono" />
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-slate-300 mb-1">Observação (opcional)</label>
+          <input type="text" id="itemNotes" placeholder="Alguma dica ou detalhe extra"
+            class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-3 text-base text-white" />
+        </div>
+
+        <div class="flex gap-3 pt-3">
+          <button type="button" id="deleteItemBtn" class="hidden bg-red-950 hover:bg-red-900 text-red-200 border border-red-800 font-bold px-4 py-3.5 rounded-xl">
+            Excluir
+          </button>
+          <button type="submit" class="flex-1 gold-gradient text-slate-950 font-extrabold text-base py-3.5 rounded-xl shadow-lg btn-press">
+            Salvar na Nuvem
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL INSTRUÇÕES IPHONE -->
+  <div id="iphoneModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 w-full max-w-md rounded-3xl p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-xl font-extrabold text-amber-400">Instalar no iPhone</h2>
+        <button type="button" id="closeIphoneModalBtn" class="text-slate-400 hover:text-white text-2xl leading-none">&times;</button>
+      </div>
+      <ol class="space-y-3 text-slate-200 text-base list-decimal list-inside">
+        <li>Abra este link diretamente no navegador <strong>Safari</strong> do iPhone.</li>
+        <li>Toque no botão <strong>Compartilhar</strong> (o quadrado com uma seta para cima na barra inferior).</li>
+        <li>Role a lista para baixo e toque em <strong>Adicionar à Tela de Início</strong>.</li>
+        <li>Toque em <strong>Adicionar</strong> no canto superior direito.</li>
+      </ol>
+      <p class="text-sm text-slate-400 mt-4">Pronto! O ícone do <strong>Rosetta Stone</strong> ficará na tela inicial como um aplicativo normal.</p>
+      <button type="button" id="okIphoneModalBtn" class="w-full gold-gradient text-slate-950 font-extrabold py-3.5 rounded-xl mt-5">Entendi</button>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-emerald-600 text-white font-bold px-5 py-3 rounded-full shadow-xl text-sm">
+    Copiado!
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDhFiZrXdN3PnFL1qDu8CTwRxfazErZfNE",
+      authDomain: "rosetta-stone-das-senhas.firebaseapp.com",
+      projectId: "rosetta-stone-das-senhas",
+      storageBucket: "rosetta-stone-das-senhas.firebasestorage.app",
+      messagingSenderId: "886843593416",
+      appId: "1:886843593416:web:43179e5801e76725f18bfd",
+      measurementId: "G-1EQYNC4405"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const INITIAL_ENTRIES = [
+      { id: "1", owner: "Sônia", service: "Gmail", category: "E-mail", username: "delicatosonia@gmail.com", password: "maialinda3", notes: "" },
+      { id: "2", owner: "Sônia", service: "Apple ID", category: "Apple ID", username: "delicatosonia@icloud.com", password: "Maialinda1", notes: "" },
+      { id: "3", owner: "Sônia", service: "Hotmail", category: "E-mail", username: "soniadelicato@hotmail.com", password: "p1rul1t@", notes: "" },
+      { id: "4", owner: "Sônia", service: "Mercado Livre", category: "Compras e Viagens", username: "delicatosonia@gmail.com", password: "Bacana33#", notes: "" },
+      { id: "5", owner: "Sônia", service: "Amazon Prime", category: "TV e Streaming", username: "delicatosonia@gmail.com", password: "bacana33", notes: "" },
+      { id: "6", owner: "Sônia", service: "Netflix", category: "TV e Streaming", username: "delicatosonia@gmail.com", password: "Mosca333", notes: "" },
+      { id: "7", owner: "Sônia", service: "Star+", category: "TV e Streaming", username: "delicatosonia@gmail.com", password: "Bacana33#", notes: "" },
+      { id: "8", owner: "Sônia", service: "Disney+", category: "TV e Streaming", username: "delicatosonia@gmail.com", password: "Bacana33#", notes: "" },
+      { id: "9", owner: "Sônia", service: "Vikki Rakuten", category: "TV e Streaming", username: "delicatosonia@gmail.com", password: "Bacana33#", notes: "" },
+      { id: "10", owner: "Sônia", service: "TudoAzul", category: "Compras e Viagens", username: "delicatosonia@gmail.com", password: "bacana33", notes: "" },
+      { id: "11", owner: "Sônia", service: "MAX", category: "TV e Streaming", username: "delicatosonia@gmail.com", password: "Maialinda1", notes: "" },
+      { id: "12", owner: "Sônia", service: "Spotify Sônia", category: "TV e Streaming", username: "delicatosonia@gmail.com", password: "Bacana33#@", notes: "Login (gmail)" },
+      { id: "13", owner: "Sônia", service: "KOCOWA", category: "TV e Streaming", username: "delicatosonia@gmail.com", password: "Maialinda", notes: "" },
+      { id: "14", owner: "Sônia", service: "iQIYI", category: "TV e Streaming", username: "delicatosonia@gmail.com", password: "Bacana33#", notes: "" },
+      { id: "15", owner: "Rubens", service: "Senha Google Rubens", category: "E-mail", username: "rubensmagrirubens@gmail.com", password: "Stoignacio42", notes: "" },
+      { id: "16", owner: "Rubens", service: "Apple ID", category: "Apple ID", username: "rubensmagrirubens@gmail.com", password: "Snebur76", notes: "" },
+      { id: "17", owner: "Casa", service: "Wi-Fi Vivo Santos", category: "Wi-Fi", username: "Vivo Santos", password: "sr25051953", notes: "Internet da casa" }
+    ];
+
+    let entries = [];
+    let currentOwnerFilter = "Todos";
+    let searchQuery = "";
+    let activeFamilyId = "";
+    let activeCryptoKey = null;
+    let unsubscribeSnapshot = null;
+    let visiblePasswords = new Set();
+
+    // Criptografia Web Crypto API
+    async function deriveKey(familyCode, password) {
+      const enc = new TextEncoder();
+      const normalizedFamily = familyCode.trim().toLowerCase();
+      const normalizedPwd = password.trim().toLowerCase();
+      const keyMaterial = await crypto.subtle.importKey(
+        "raw",
+        enc.encode(normalizedPwd),
+        { name: "PBKDF2" },
+        false,
+        ["deriveKey"]
+      );
+      return crypto.subtle.deriveKey(
+        {
+          name: "PBKDF2",
+          salt: enc.encode("rosetta-salt-" + normalizedFamily),
+          iterations: 100000,
+          hash: "SHA-256"
+        },
+        keyMaterial,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["encrypt", "decrypt"]
+      );
+    }
+
+    async function encryptData(dataObj, key) {
+      const enc = new TextEncoder();
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const ciphertext = await crypto.subtle.encrypt(
+        { name: "AES-GCM", iv },
+        key,
+        enc.encode(JSON.stringify(dataObj))
+      );
+      return {
+        iv: btoa(String.fromCharCode(...iv)),
+        data: btoa(String.fromCharCode(...new Uint8Array(ciphertext)))
+      };
+    }
+
+    async function decryptData(payload, key) {
+      const dec = new TextDecoder();
+      const iv = Uint8Array.from(atob(payload.iv), c => c.charCodeAt(0));
+      const data = Uint8Array.from(atob(payload.data), c => c.charCodeAt(0));
+      const plaintext = await crypto.subtle.decrypt(
+        { name: "AES-GCM", iv },
+        key,
+        data
+      );
+      return JSON.parse(dec.decode(plaintext));
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.remove("hidden");
+      setTimeout(() => toast.classList.add("hidden"), 2000);
+    }
+
+    async function copyText(text, label) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(label + " copiada!");
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast(label + " copiada!");
+      }
+    }
+
+    async function saveEntriesToCloud(newEntries) {
+      const statusEl = document.getElementById("syncStatusText");
+      const dotEl = document.getElementById("syncDot");
+      statusEl.textContent = "Salvando...";
+      dotEl.className = "w-2 h-2 rounded-full bg-amber-400 inline-block";
+
+      try {
+        const encrypted = await encryptData(newEntries, activeCryptoKey);
+        const docRef = doc(db, "cofres_familia", activeFamilyId);
+        await setDoc(docRef, {
+          encryptedPayload: encrypted,
+          updatedAt: new Date().toISOString()
+        });
+        statusEl.textContent = "Nuvem Sincronizada";
+        dotEl.className = "w-2 h-2 rounded-full bg-emerald-400 inline-block";
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = "Erro ao sincronizar";
+        dotEl.className = "w-2 h-2 rounded-full bg-red-500 inline-block";
+        alert("Erro ao salvar na nuvem. Verifique as regras do Firestore.");
+      }
+    }
+
+    async function unlockVault(familyCode, password, remember) {
+      const loginError = document.getElementById("loginError");
+      const unlockBtn = document.getElementById("unlockBtn");
+      loginError.classList.add("hidden");
+      unlockBtn.disabled = true;
+      unlockBtn.innerHTML = "<span>Conectando ao cofre...</span>";
+
+      try {
+        const normalizedFamily = familyCode.trim().toLowerCase();
+        const normalizedPwd = password.trim().toLowerCase();
+
+        if (normalizedFamily === "magri" && normalizedPwd !== "mosca3") {
+          throw new Error("Senha incorreta para a Família Magri. Use Mosca3.");
+        }
+
+        activeFamilyId = normalizedFamily;
+        activeCryptoKey = await deriveKey(normalizedFamily, normalizedPwd);
+
+        const docRef = doc(db, "cofres_familia", activeFamilyId);
+        const snap = await getDoc(docRef);
+
+        if (!snap.exists()) {
+          entries = normalizedFamily === "magri" ? [...INITIAL_ENTRIES] : [];
+          await saveEntriesToCloud(entries);
+        } else {
+          const docData = snap.data();
+          if (docData.encryptedPayload) {
+            try {
+              entries = await decryptData(docData.encryptedPayload, activeCryptoKey);
+            } catch {
+              throw new Error("Senha mestra incorreta para este cofre.");
+            }
+          }
+        }
+
+        if (remember) {
+          localStorage.setItem("rosetta_session", JSON.stringify({ familyCode, password }));
+        } else {
+          localStorage.removeItem("rosetta_session");
+        }
+
+        if (unsubscribeSnapshot) unsubscribeSnapshot();
+        unsubscribeSnapshot = onSnapshot(docRef, async (snapshot) => {
+          if (snapshot.exists() && snapshot.data().encryptedPayload) {
+            try {
+              entries = await decryptData(snapshot.data().encryptedPayload, activeCryptoKey);
+              renderList();
+            } catch (e) {
+              console.error("Erro ao atualizar em tempo real:", e);
+            }
+          }
+        });
+
+        document.getElementById("loginScreen").classList.add("hidden");
+        document.getElementById("vaultScreen").classList.remove("hidden");
+        renderList();
+      } catch (err) {
+        loginError.textContent = err.message || "Não foi possível abrir o cofre.";
+        loginError.classList.remove("hidden");
+      } finally {
+        unlockBtn.disabled = false;
+        unlockBtn.innerHTML = "<span>Destrancar Cofre</span>";
+      }
+    }
+
+    function renderList() {
+      const container = document.getElementById("credentialsList");
+
+      // Atualiza contadores nas abas
+      const counts = {
+        Todos: entries.length,
+        Sônia: entries.filter(e => e.owner === "Sônia").length,
+        Rubens: entries.filter(e => e.owner === "Rubens").length,
+        Casa: entries.filter(e => e.owner === "Casa").length
+      };
+      document.querySelectorAll(".owner-tab").forEach(btn => {
+        const owner = btn.dataset.owner;
+        btn.textContent = `${owner} (${counts[owner] ?? 0})`;
+        if (owner === currentOwnerFilter) {
+          btn.className = "owner-tab px-4 py-2 rounded-xl text-sm font-extrabold whitespace-nowrap bg-amber-500 text-slate-950 shadow";
+        } else {
+          btn.className = "owner-tab px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap bg-slate-800 text-slate-200 border border-slate-700";
+        }
+      });
+
+      const filtered = entries.filter(item => {
+        const matchesOwner = currentOwnerFilter === "Todos" || item.owner === currentOwnerFilter;
+        const q = searchQuery.toLowerCase();
+        const matchesSearch = !q ||
+          (item.service && item.service.toLowerCase().includes(q)) ||
+          (item.username && item.username.toLowerCase().includes(q)) ||
+          (item.category && item.category.toLowerCase().includes(q)) ||
+          (item.owner && item.owner.toLowerCase().includes(q));
+        return matchesOwner && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="text-center py-12 text-slate-400">Nenhuma senha encontrada neste filtro.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => {
+        const isVisible = visiblePasswords.has(item.id);
+        const ownerBadgeColor = item.owner === "Sônia"
+          ? "bg-purple-500/20 text-purple-300 border-purple-500/30"
+          : item.owner === "Rubens"
+          ? "bg-sky-500/20 text-sky-300 border-sky-500/30"
+          : "bg-emerald-500/20 text-emerald-300 border-emerald-500/30";
+
+        return `
+          <div class="card-surface rounded-2xl p-4 shadow-md">
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border ${ownerBadgeColor}">${item.owner}</span>
+                  <span class="text-xs font-medium text-slate-400">${item.category}</span>
+                </div>
+                <h3 class="text-xl font-extrabold text-white mt-1">${item.service}</h3>
+              </div>
+              <button type="button" data-edit-id="${item.id}" class="text-slate-400 hover:text-amber-400 px-2.5 py-1.5 rounded-lg bg-slate-800/80 text-xs font-semibold border border-slate-700">
+                Editar
+              </button>
+            </div>
+
+            ${item.username ? `
+              <div class="bg-slate-900/90 rounded-xl p-3 mb-2.5 flex items-center justify-between gap-2 border border-slate-800">
+                <div class="min-w-0">
+                  <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Login / Usuário</div>
+                  <div class="text-base text-slate-100 font-medium truncate">${item.username}</div>
+                </div>
+                <button type="button" data-copy-user="${encodeURIComponent(item.username)}"
+                  class="shrink-0 bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-xs px-3 py-2 rounded-lg border border-slate-700 btn-press">
+                  Copiar Login
+                </button>
+              </div>
+            ` : ""}
+
+            <div class="bg-slate-900/90 rounded-xl p-3 flex items-center justify-between gap-2 border border-slate-800">
+              <div class="min-w-0">
+                <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Senha</div>
+                <div class="text-lg font-mono font-bold text-amber-300 tracking-wide truncate">
+                  ${isVisible ? item.password : "••••••••••"}
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-toggle-id="${item.id}"
+                  class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs px-3 py-2.5 rounded-lg border border-slate-700 btn-press">
+                  ${isVisible ? "Ocultar" : "Ver"}
+                </button>
+                <button type="button" data-copy-pwd="${encodeURIComponent(item.password)}"
+                  class="gold-gradient text-slate-950 font-extrabold text-xs px-3.5 py-2.5 rounded-lg shadow btn-press">
+                  Copiar Senha
+                </button>
+              </div>
+            </div>
+
+            ${item.notes ? `<p class="text-xs text-slate-400 mt-2.5 italic">Obs: ${item.notes}</p>` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Eventos
+    document.getElementById("loginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const familyCode = document.getElementById("familyCodeInput").value;
+      const password = document.getElementById("masterPasswordInput").value;
+      const remember = document.getElementById("rememberMeCheckbox").checked;
+      unlockVault(familyCode, password, remember);
+    });
+
+    document.getElementById("toggleLoginPwd").addEventListener("click", () => {
+      const inp = document.getElementById("masterPasswordInput");
+      inp.type = inp.type === "password" ? "text" : "password";
+    });
+
+    document.getElementById("lockVaultBtn").addEventListener("click", () => {
+      localStorage.removeItem("rosetta_session");
+      if (unsubscribeSnapshot) unsubscribeSnapshot();
+      activeCryptoKey = null;
+      document.getElementById("masterPasswordInput").value = "";
+      document.getElementById("vaultScreen").classList.add("hidden");
+      document.getElementById("loginScreen").classList.remove("hidden");
+    });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderList();
+    });
+
+    document.getElementById("ownerTabs").addEventListener("click", (e) => {
+      const btn = e.target.closest(".owner-tab");
+      if (!btn) return;
+      currentOwnerFilter = btn.dataset.owner;
+      renderList();
+    });
+
+    document.getElementById("credentialsList").addEventListener("click", (e) => {
+      const copyUserBtn = e.target.closest("[data-copy-user]");
+      if (copyUserBtn) {
+        copyText(decodeURIComponent(copyUserBtn.dataset.copyUser), "Login");
+        return;
+      }
+      const copyPwdBtn = e.target.closest("[data-copy-pwd]");
+      if (copyPwdBtn) {
+        copyText(decodeURIComponent(copyPwdBtn.dataset.copyPwd), "Senha");
+        return;
+      }
+      const toggleBtn = e.target.closest("[data-toggle-id]");
+      if (toggleBtn) {
+        const id = toggleBtn.dataset.toggleId;
+        if (visiblePasswords.has(id)) visiblePasswords.delete(id);
+        else visiblePasswords.add(id);
+        renderList();
+        return;
+      }
+      const editBtn = e.target.closest("[data-edit-id]");
+      if (editBtn) {
+        const id = editBtn.dataset.editId;
+        const item = entries.find(x => x.id === id);
+        if (!item) return;
+        document.getElementById("modalTitle").textContent = "Editar Senha";
+        document.getElementById("editItemId").value = item.id;
+        document.getElementById("itemOwner").value = item.owner;
+        document.getElementById("itemService").value = item.service;
+        document.getElementById("itemCategory").value = item.category;
+        document.getElementById("itemUsername").value = item.username || "";
+        document.getElementById("itemPassword").value = item.password;
+        document.getElementById("itemNotes").value = item.notes || "";
+        document.getElementById("deleteItemBtn").classList.remove("hidden");
+        document.getElementById("itemModal").classList.remove("hidden");
+      }
+    });
+
+    document.getElementById("addNewBtn").addEventListener("click", () => {
+      document.getElementById("modalTitle").textContent = "Nova Senha";
+      document.getElementById("editItemId").value = "";
+      document.getElementById("itemForm").reset();
+      if (currentOwnerFilter !== "Todos") {
+        document.getElementById("itemOwner").value = currentOwnerFilter;
+      }
+      document.getElementById("deleteItemBtn").classList.add("hidden");
+      document.getElementById("itemModal").classList.remove("hidden");
+    });
+
+    document.getElementById("closeItemModalBtn").addEventListener("click", () => {
+      document.getElementById("itemModal").classList.add("hidden");
+    });
+
+    document.getElementById("itemForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("editItemId").value;
+      const newItem = {
+        id: id || Date.now().toString(),
+        owner: document.getElementById("itemOwner").value,
+        service: document.getElementById("itemService").value.trim(),
+        category: document.getElementById("itemCategory").value,
+        username: document.getElementById("itemUsername").value.trim(),
+        password: document.getElementById("itemPassword").value.trim(),
+        notes: document.getElementById("itemNotes").value.trim()
+      };
+
+      let updated;
+      if (id) {
+        updated = entries.map(x => x.id === id ? newItem : x);
+      } else {
+        updated = [newItem, ...entries];
+      }
+
+      document.getElementById("itemModal").classList.add("hidden");
+      entries = updated;
+      renderList();
+      await saveEntriesToCloud(updated);
+      showToast("Salvo e sincronizado!");
+    });
+
+    document.getElementById("deleteItemBtn").addEventListener("click", async () => {
+      const id = document.getElementById("editItemId").value;
+      if (!id) return;
+      if (!confirm("Deseja realmente excluir esta senha para toda a família?")) return;
+      const updated = entries.filter(x => x.id !== id);
+      document.getElementById("itemModal").classList.add("hidden");
+      entries = updated;
+      renderList();
+      await saveEntriesToCloud(updated);
+      showToast("Senha excluída.");
+    });
+
+    document.getElementById("resetDefaultsBtn").addEventListener("click", async () => {
+      if (!confirm("Restaurar as 17 senhas iniciais da Família Magri na nuvem?")) return;
+      entries = [...INITIAL_ENTRIES];
+      renderList();
+      await saveEntriesToCloud(entries);
+      showToast("17 senhas restauradas!");
+    });
+
+    // Modal iPhone
+    const openIphone = () => document.getElementById("iphoneModal").classList.remove("hidden");
+    const closeIphone = () => document.getElementById("iphoneModal").classList.add("hidden");
+    document.getElementById("openInstallGuideBtnLogin").addEventListener("click", openIphone);
+    document.getElementById("openInstallGuideBtnHeader").addEventListener("click", openIphone);
+    document.getElementById("closeIphoneModalBtn").addEventListener("click", closeIphone);
+    document.getElementById("okIphoneModalBtn").addEventListener("click", closeIphone);
+
+    // Auto-login se salvo
+    const savedSession = localStorage.getItem("rosetta_session");
+    if (savedSession) {
+      try {
+        const { familyCode, password } = JSON.parse(savedSession);
+        document.getElementById("familyCodeInput").value = familyCode;
+        document.getElementById("masterPasswordInput").value = password;
+        unlockVault(familyCode, password, true);
+      } catch {}
+    }
+  </script>
+</body>
+</html>
