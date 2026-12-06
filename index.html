@@ -31,6 +31,13 @@
     .btn-press:active {
       transform: scale(0.97);
     }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -59,7 +66,7 @@
           <label class="block text-sm font-semibold text-slate-300 mb-1.5">Senha Mestra de Acesso</label>
           <div class="relative">
             <input type="password" id="masterPasswordInput" placeholder="Senha" required
-              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3.5 text-lg font-semibold text-white focus:outline-none focus:border-amber-400 pr-12" />
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3.5 text-lg font-semibold text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 pr-12" />
             <button type="button" id="toggleLoginPwd" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1">
               <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -155,10 +162,10 @@
       <div class="text-center py-12 text-slate-400">Carregando cofre da família...</div>
     </main>
 
-    <!-- Botão Flutuante Adicionar -->
-    <div class="fixed bottom-5 right-5 left-5 max-w-2xl mx-auto flex justify-end pointer-events-none">
+    <!-- Botão Flutuante Adicionar (Verde Esmeralda) -->
+    <div class="fixed bottom-5 right-5 left-5 max-w-2xl mx-auto flex justify-end pointer-events-none z-30">
       <button type="button" id="addNewBtn"
-        class="pointer-events-auto emerald-gradient text-slate-950 font-extrabold text-base px-5 py-4 rounded-2xl shadow-2xl ring-2 ring-slate-950/60 btn-press flex items-center gap-2">
+        class="pointer-events-auto emerald-gradient text-slate-950 font-extrabold text-base px-5 py-4 rounded-2xl shadow-2xl ring-2 ring-slate-950/70 btn-press flex items-center gap-2">
         <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
         </svg>
@@ -237,6 +244,22 @@
     </div>
   </div>
 
+  <!-- MODAL CONFIRMAÇÃO PERSONALIZADO -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 w-full max-w-sm rounded-3xl p-6 shadow-2xl text-center">
+      <h3 class="text-lg font-extrabold text-amber-400 mb-2">Confirmar ação</h3>
+      <p id="confirmMessage" class="text-slate-200 text-base mb-5"></p>
+      <div class="flex gap-3">
+        <button type="button" id="confirmCancelBtn" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold py-3 rounded-xl border border-slate-700">
+          Cancelar
+        </button>
+        <button type="button" id="confirmOkBtn" class="flex-1 gold-gradient text-slate-950 font-extrabold py-3 rounded-xl">
+          Confirmar
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL INSTRUÇÕES IPHONE -->
   <div id="iphoneModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 w-full max-w-md rounded-3xl p-6 shadow-2xl">
@@ -274,8 +297,13 @@
       measurementId: "G-1EQYNC4405"
     };
 
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
+    let db = null;
+    try {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+    } catch (e) {
+      console.warn("Firebase offline fallback:", e);
+    }
 
     const INITIAL_ENTRIES = [
       { id: "1", owner: "Sônia", service: "Gmail", category: "E-mail", username: "delicatosonia@gmail.com", password: "maialinda3", notes: "" },
@@ -305,7 +333,28 @@
     let unsubscribeSnapshot = null;
     let visiblePasswords = new Set();
 
-    // Criptografia Web Crypto API
+    function askConfirm(message) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById("confirmModal");
+        const msgEl = document.getElementById("confirmMessage");
+        const okBtn = document.getElementById("confirmOkBtn");
+        const cancelBtn = document.getElementById("confirmCancelBtn");
+        msgEl.textContent = message;
+        modal.classList.remove("hidden");
+
+        const cleanup = (result) => {
+          modal.classList.add("hidden");
+          okBtn.removeEventListener("click", onOk);
+          cancelBtn.removeEventListener("click", onCancel);
+          resolve(result);
+        };
+        const onOk = () => cleanup(true);
+        const onCancel = () => cleanup(false);
+        okBtn.addEventListener("click", onOk);
+        cancelBtn.addEventListener("click", onCancel);
+      });
+    }
+
     async function deriveKey(familyCode, password) {
       const enc = new TextEncoder();
       const normalizedFamily = familyCode.trim().toLowerCase();
@@ -364,19 +413,22 @@
       setTimeout(() => toast.classList.add("hidden"), 2000);
     }
 
-    async function copyText(text, label) {
+    function copyText(text, label) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
       try {
-        await navigator.clipboard.writeText(text);
+        document.execCommand("copy");
         showToast(label + " copiada!");
       } catch {
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand("copy");
-        document.body.removeChild(ta);
-        showToast(label + " copiada!");
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(text).then(() => showToast(label + " copiada!"));
+        }
       }
+      document.body.removeChild(ta);
     }
 
     async function saveEntriesToCloud(newEntries) {
@@ -385,7 +437,10 @@
       statusEl.textContent = "Salvando...";
       dotEl.className = "w-2 h-2 rounded-full bg-amber-400 inline-block";
 
+      localStorage.setItem("rosetta_backup_" + activeFamilyId, JSON.stringify(newEntries));
+
       try {
+        if (!db) throw new Error("Sem conexão Firebase");
         const encrypted = await encryptData(newEntries, activeCryptoKey);
         const docRef = doc(db, "cofres_familia", activeFamilyId);
         await setDoc(docRef, {
@@ -396,9 +451,8 @@
         dotEl.className = "w-2 h-2 rounded-full bg-emerald-400 inline-block";
       } catch (err) {
         console.error(err);
-        statusEl.textContent = "Erro ao sincronizar";
-        dotEl.className = "w-2 h-2 rounded-full bg-red-500 inline-block";
-        alert("Erro ao salvar na nuvem. Verifique as regras do Firestore.");
+        statusEl.textContent = "Modo Local";
+        dotEl.className = "w-2 h-2 rounded-full bg-amber-400 inline-block";
       }
     }
 
@@ -420,21 +474,42 @@
         activeFamilyId = normalizedFamily;
         activeCryptoKey = await deriveKey(normalizedFamily, normalizedPwd);
 
-        const docRef = doc(db, "cofres_familia", activeFamilyId);
-        const snap = await getDoc(docRef);
+        let loadedFromCloud = false;
+        if (db) {
+          try {
+            const docRef = doc(db, "cofres_familia", activeFamilyId);
+            const snap = await getDoc(docRef);
 
-        if (!snap.exists()) {
-          entries = normalizedFamily === "magri" ? [...INITIAL_ENTRIES] : [];
-          await saveEntriesToCloud(entries);
-        } else {
-          const docData = snap.data();
-          if (docData.encryptedPayload) {
-            try {
-              entries = await decryptData(docData.encryptedPayload, activeCryptoKey);
-            } catch {
-              throw new Error("Senha mestra incorreta para este cofre.");
+            if (!snap.exists()) {
+              entries = normalizedFamily === "magri" ? [...INITIAL_ENTRIES] : [];
+              await saveEntriesToCloud(entries);
+            } else {
+              const docData = snap.data();
+              if (docData.encryptedPayload) {
+                entries = await decryptData(docData.encryptedPayload, activeCryptoKey);
+              }
             }
+            loadedFromCloud = true;
+
+            if (unsubscribeSnapshot) unsubscribeSnapshot();
+            unsubscribeSnapshot = onSnapshot(docRef, async (snapshot) => {
+              if (snapshot.exists() && snapshot.data().encryptedPayload) {
+                try {
+                  entries = await decryptData(snapshot.data().encryptedPayload, activeCryptoKey);
+                  renderList();
+                } catch (e) {
+                  console.error("Erro ao atualizar em tempo real:", e);
+                }
+              }
+            });
+          } catch (cloudErr) {
+            console.warn("Usando backup local:", cloudErr);
           }
+        }
+
+        if (!loadedFromCloud) {
+          const localSaved = localStorage.getItem("rosetta_backup_" + activeFamilyId);
+          entries = localSaved ? JSON.parse(localSaved) : (normalizedFamily === "magri" ? [...INITIAL_ENTRIES] : []);
         }
 
         if (remember) {
@@ -442,18 +517,6 @@
         } else {
           localStorage.removeItem("rosetta_session");
         }
-
-        if (unsubscribeSnapshot) unsubscribeSnapshot();
-        unsubscribeSnapshot = onSnapshot(docRef, async (snapshot) => {
-          if (snapshot.exists() && snapshot.data().encryptedPayload) {
-            try {
-              entries = await decryptData(snapshot.data().encryptedPayload, activeCryptoKey);
-              renderList();
-            } catch (e) {
-              console.error("Erro ao atualizar em tempo real:", e);
-            }
-          }
-        });
 
         document.getElementById("loginScreen").classList.add("hidden");
         document.getElementById("vaultScreen").classList.remove("hidden");
@@ -470,7 +533,6 @@
     function renderList() {
       const container = document.getElementById("credentialsList");
 
-      // Atualiza contadores nas abas
       const counts = {
         Todos: entries.length,
         Sônia: entries.filter(e => e.owner === "Sônia").length,
@@ -564,7 +626,6 @@
       }).join("");
     }
 
-    // Eventos
     document.getElementById("loginForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const familyCode = document.getElementById("familyCodeInput").value;
@@ -664,12 +725,9 @@
         notes: document.getElementById("itemNotes").value.trim()
       };
 
-      let updated;
-      if (id) {
-        updated = entries.map(x => x.id === id ? newItem : x);
-      } else {
-        updated = [newItem, ...entries];
-      }
+      const updated = id
+        ? entries.map(x => x.id === id ? newItem : x)
+        : [newItem, ...entries];
 
       document.getElementById("itemModal").classList.add("hidden");
       entries = updated;
@@ -681,7 +739,8 @@
     document.getElementById("deleteItemBtn").addEventListener("click", async () => {
       const id = document.getElementById("editItemId").value;
       if (!id) return;
-      if (!confirm("Deseja realmente excluir esta senha para toda a família?")) return;
+      const confirmed = await askConfirm("Deseja realmente excluir esta senha para toda a família?");
+      if (!confirmed) return;
       const updated = entries.filter(x => x.id !== id);
       document.getElementById("itemModal").classList.add("hidden");
       entries = updated;
@@ -691,31 +750,20 @@
     });
 
     document.getElementById("resetDefaultsBtn").addEventListener("click", async () => {
-      if (!confirm("Restaurar as 17 senhas iniciais da Família Magri na nuvem?")) return;
+      const confirmed = await askConfirm("Restaurar as 17 senhas iniciais da Família Magri na nuvem?");
+      if (!confirmed) return;
       entries = [...INITIAL_ENTRIES];
       renderList();
       await saveEntriesToCloud(entries);
       showToast("17 senhas restauradas!");
     });
 
-    // Modal iPhone
     const openIphone = () => document.getElementById("iphoneModal").classList.remove("hidden");
     const closeIphone = () => document.getElementById("iphoneModal").classList.add("hidden");
     document.getElementById("openInstallGuideBtnLogin").addEventListener("click", openIphone);
     document.getElementById("openInstallGuideBtnHeader").addEventListener("click", openIphone);
     document.getElementById("closeIphoneModalBtn").addEventListener("click", closeIphone);
     document.getElementById("okIphoneModalBtn").addEventListener("click", closeIphone);
-
-    // Auto-login se salvo
-    const savedSession = localStorage.getItem("rosetta_session");
-    if (savedSession) {
-      try {
-        const { familyCode, password } = JSON.parse(savedSession);
-        document.getElementById("familyCodeInput").value = familyCode;
-        document.getElementById("masterPasswordInput").value = password;
-        unlockVault(familyCode, password, true);
-      } catch {}
-    }
   </script>
 </body>
 </html>
